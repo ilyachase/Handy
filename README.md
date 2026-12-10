@@ -3,7 +3,7 @@
 > **This is a personal fork of [cjpais/Handy](https://github.com/cjpais/Handy).**
 > It tracks upstream releases (currently based on `v0.10.0`) and adds a few
 > changes on top. Installers: [Releases](https://github.com/ilyachase/Handy/releases)
-> (Windows x64 NSIS, Linux x64 AppImage; not code-signed). The app updates
+> (Windows, macOS and Linux, x64 and ARM64; not code-signed). The app updates
 > itself from this fork's releases via **Check for Updates**.
 >
 > ### Differences from upstream

@@ -35,12 +35,14 @@ This fork (`ilyachase/Handy`) follows **upstream releases** of
 ## Release
 
 Actions → **Fork Release** → Run workflow on `main`. It creates a draft
-release with Windows NSIS and Linux AppImage builds plus `latest.json`
+release with the same platforms and bundles as upstream (macOS .dmg,
+Linux AppImage/deb/rpm, Windows NSIS/MSI; x64 and ARM64) plus `latest.json`
 signed with the fork's updater key (`TAURI_SIGNING_PRIVATE_KEY*` secrets).
+Nothing is code-signed by Apple or Azure; macOS bundles are ad-hoc signed.
 Publish the draft by hand.
 
 The upstream **Main Branch Build** workflow expects upstream's Apple/Azure
 signing secrets, so its job carries `if: github.repository == 'cjpais/Handy'`
 and is skipped here. Keep that line when a sync conflicts on
 `.github/workflows/main-build.yml`. The same guard skips the Nix build in
-`.github/workflows/nix-check.yml`: the fork ships NSIS and AppImage only.
+`.github/workflows/nix-check.yml`: the fork doesn't publish a Nix package.
