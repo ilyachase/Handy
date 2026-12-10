@@ -1,7 +1,8 @@
 name: "Fork Release"
 
-# Fork release: Windows x64 (NSIS) and Linux x64 (AppImage) only, without
-# Apple/Azure code signing. Updater artifacts are signed with the fork's key
+# Fork release: Windows x64 (NSIS), Linux x64 (AppImage) and macOS
+# (Apple Silicon and Intel .dmg, ad-hoc signed), without Apple/Azure code
+# signing. Updater artifacts are signed with the fork's key
 # (TAURI_SIGNING_PRIVATE_KEY secrets) so the in-app updater finds latest.json.
 # Run manually; the draft release is published by hand.
 
@@ -58,6 +59,12 @@ jobs:
           - platform: "ubuntu-24.04"
             args: "--bundles appimage"
             target: "x86_64-unknown-linux-gnu"
+          - platform: "macos-26" # Apple Silicon; macOS 26 SDK for Apple Intelligence
+            args: "--target aarch64-apple-darwin"
+            target: "aarch64-apple-darwin"
+          - platform: "macos-latest" # Intel Macs
+            args: "--target x86_64-apple-darwin"
+            target: "x86_64-apple-darwin"
     uses: ./.github/workflows/build.yml
     with:
       platform: ${{ matrix.platform }}
