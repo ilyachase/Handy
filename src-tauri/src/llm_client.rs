@@ -477,6 +477,30 @@ pub async fn send_chat_completion(
         disable_reasoning,
     )
     .await
+    .map_err(|err| match err {
+        CompletionError::Transport(message) | CompletionError::Other(message) => message,
+    })
+}
+
+#[derive(Debug)]
+pub enum CompletionError {
+    Transport(String),
+    Other(String),
+}
+
+impl From<String> for CompletionError {
+    fn from(message: String) -> Self {
+        Self::Other(message)
+    }
+}
+
+fn send_error(error: reqwest::Error) -> CompletionError {
+    let message = report_reqwest_error("HTTP request failed", &error);
+    if error.is_builder() {
+        CompletionError::Other(message)
+    } else {
+        CompletionError::Transport(message)
+    }
 }
 
 /// Send a chat completion request with structured output support.
@@ -497,7 +521,7 @@ pub async fn send_chat_completion_with_schema(
     system_prompt: Option<String>,
     json_schema: Option<Value>,
     disable_reasoning: bool,
-) -> Result<Option<String>, String> {
+) -> Result<Option<String>, CompletionError> {
     let base_url = provider.base_url.trim_end_matches('/');
     let url = format!("{}/chat/completions", base_url);
 
@@ -553,7 +577,7 @@ pub async fn send_chat_completion_with_schema(
         .json(&request_body)
         .send()
         .await
-        .map_err(|e| report_reqwest_error("HTTP request failed", &e))?;
+        .map_err(send_error)?;
     let mut status = response.status();
     debug!(
         "Chat completion response received with status {} over {:?} from {}",
@@ -582,7 +606,7 @@ pub async fn send_chat_completion_with_schema(
             .json(&request_body)
             .send()
             .await
-            .map_err(|e| report_reqwest_error("HTTP retry failed", &e))?;
+            .map_err(send_error)?;
         status = response.status();
         debug!(
             "Chat completion retry response received with status {} over {:?} from {}",
@@ -605,16 +629,17 @@ pub async fn send_chat_completion_with_schema(
             .text()
             .await
             .unwrap_or_else(|e| report_reqwest_error("Failed to read API error response", &e));
-        return Err(format!(
-            "API request failed with status {}: {}",
-            status, error_text
-        ));
+        return Err(format!("API request failed with status {}: {}", status, error_text).into());
     }
 
-    let completion: ChatCompletionResponse = response
-        .json()
-        .await
-        .map_err(|e| report_reqwest_error("Failed to parse API response", &e))?;
+    let completion: ChatCompletionResponse = response.json().await.map_err(|e| {
+        let message = report_reqwest_error("Failed to parse API response", &e);
+        if e.is_body() || e.is_timeout() {
+            CompletionError::Transport(message)
+        } else {
+            CompletionError::Other(message)
+        }
+    })?;
 
     let Some(choice) = completion.choices.into_iter().next() else {
         return Ok(None);
@@ -624,7 +649,11 @@ pub async fn send_chat_completion_with_schema(
     // it would silently drop the end of the dictation (or, for structured
     // output, paste unparseable JSON).
     if choice.finish_reason.as_deref() == Some("length") {
-        return Err("Response was truncated at the provider's output token limit".to_string());
+        return Err(
+            "Response was truncated at the provider's output token limit"
+                .to_string()
+                .into(),
+        );
     }
 
     Ok(choice.message.content)
