@@ -151,6 +151,15 @@ fn expand_dictionary(prompt: &str, custom_words: &[String]) -> String {
     prompt.replace("${dictionary}", &custom_words.join(", "))
 }
 
+// Single-message providers also need the transcript for system-only templates.
+fn legacy_prompt(prompt: &str, transcription: &str) -> String {
+    if prompt.contains("${output}") {
+        prompt.replace("${output}", transcription)
+    } else {
+        format!("{prompt}\n\n<transcript>\n{transcription}\n</transcript>")
+    }
+}
+
 /// Returns `true` when a transcription has no meaningful content to
 /// post-process (empty or whitespace-only). Used to skip the post-processing
 /// LLM call when nothing was actually transcribed, which would otherwise make
@@ -345,17 +354,35 @@ async fn post_process_transcription(
             "additionalProperties": false
         });
 
-        match crate::llm_client::send_chat_completion_with_schema(
-            &provider,
-            api_key.clone(),
-            &model,
-            user_content,
-            Some(system_prompt),
-            Some(json_schema),
-            disable_reasoning,
-        )
-        .await
-        {
+        use crate::llm_client::CompletionError;
+        let send = || {
+            crate::llm_client::send_chat_completion_with_schema(
+                &provider,
+                api_key.clone(),
+                &model,
+                user_content.clone(),
+                Some(system_prompt.clone()),
+                Some(json_schema.clone()),
+                disable_reasoning,
+            )
+        };
+        // A dropped connection says nothing about schema support. Keep the
+        // same messages and format, and never start a third fallback request.
+        let response = match send().await {
+            Err(CompletionError::Transport(_)) => {
+                warn!("Connection interrupted; retrying structured post-processing once");
+                match send().await {
+                    Ok(content) => Ok(content),
+                    Err(_) => {
+                        warn!("Structured retry failed; keeping original transcription");
+                        return PostProcessOutcome::Failed;
+                    }
+                }
+            }
+            Err(CompletionError::Other(message)) => Err(message),
+            Ok(content) => Ok(content),
+        };
+        match response {
             Ok(Some(content)) => {
                 // Parse the JSON response to extract the transcription field
                 let content = strip_think_block(&content);
@@ -399,8 +426,7 @@ async fn post_process_transcription(
         }
     }
 
-    // Legacy mode: Replace ${output} variable in the prompt with the actual text
-    let processed_prompt = prompt.replace("${output}", transcription);
+    let processed_prompt = legacy_prompt(&prompt, transcription);
     debug!("Processed prompt length: {} chars", processed_prompt.len());
 
     match crate::llm_client::send_chat_completion(
@@ -1170,6 +1196,117 @@ mod tests {
         assert_eq!(
             run_post_process(&settings, "hello"),
             PostProcessOutcome::Failed
+        );
+    }
+
+    fn check_retry(disconnect: bool, fail_again: bool) {
+        use std::io::{BufRead, BufReader};
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let mut settings =
+            post_process_settings(&format!("http://{}", listener.local_addr().unwrap()));
+        let provider = settings
+            .post_process_providers
+            .iter_mut()
+            .find(|p| p.id == settings.post_process_provider_id)
+            .unwrap();
+        provider.supports_structured_output = true;
+        provider.reasoning_effort = None;
+        provider.id = "test-retry".into();
+        settings.post_process_provider_id = provider.id.clone();
+        settings
+            .post_process_models
+            .insert(provider.id.clone(), "model".into());
+        settings.post_process_prompts[0].prompt = "Clean the transcript.".into();
+        let (tx, rx) = std::sync::mpsc::channel();
+        thread::spawn(move || {
+            let mut requests = Vec::new();
+            for attempt in 0..2 {
+                let (mut stream, _) = listener.accept().unwrap();
+                stream
+                    .set_read_timeout(Some(Duration::from_secs(5)))
+                    .unwrap();
+                let mut reader = BufReader::new(&stream);
+                let mut len = 0;
+                for line in reader.by_ref().lines() {
+                    let line = line.unwrap().to_ascii_lowercase();
+                    if line.is_empty() {
+                        break;
+                    }
+                    if let Some(value) = line.strip_prefix("content-length:") {
+                        len = value.trim().parse().unwrap();
+                    }
+                }
+                let mut body = vec![0; len];
+                reader.read_exact(&mut body).unwrap();
+                requests.push(serde_json::from_slice::<serde_json::Value>(&body).unwrap());
+                if attempt == 0 {
+                    if !disconnect {
+                        stream.write_all(b"HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").unwrap();
+                    }
+                    continue;
+                }
+                if fail_again {
+                    continue;
+                }
+                let content = if disconnect {
+                    r#"{"transcription":"Hello"}"#
+                } else {
+                    "Hello"
+                };
+                let reply =
+                    serde_json::json!({"choices":[{"message":{"content":content}}]}).to_string();
+                write!(
+                    stream,
+                    "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                    reply.len(),
+                    reply
+                )
+                .unwrap();
+            }
+            tx.send(requests).unwrap();
+        });
+        let result = run_post_process(&settings, "original speech");
+        let requests = rx.recv_timeout(Duration::from_secs(5)).unwrap();
+        assert_eq!(requests[0]["messages"][1]["content"], "original speech");
+        if disconnect {
+            assert_eq!(requests[1], requests[0]);
+        } else {
+            assert!(requests[1].get("response_format").is_none());
+            assert!(requests[1]["messages"]
+                .to_string()
+                .contains("original speech"));
+        }
+        if fail_again {
+            assert_eq!(result, PostProcessOutcome::Failed);
+        } else {
+            assert_eq!(result, PostProcessOutcome::Done("Hello".into()));
+        }
+    }
+
+    #[test]
+    fn retry_after_disconnect_preserves_schema_and_speech() {
+        check_retry(true, false);
+    }
+
+    #[test]
+    fn retry_after_schema_rejection_keeps_speech_without_placeholder() {
+        check_retry(false, false);
+    }
+
+    #[test]
+    fn second_disconnect_keeps_original_speech() {
+        check_retry(true, true);
+    }
+
+    #[test]
+    fn legacy_template_inserts_transcript_once() {
+        assert_eq!(
+            super::legacy_prompt("Clean: ${output}", "hello"),
+            "Clean: hello"
+        );
+        assert_eq!(
+            super::legacy_prompt("Clean", "hello"),
+            "Clean\n\n<transcript>\nhello\n</transcript>"
         );
     }
 
