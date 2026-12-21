@@ -1106,21 +1106,6 @@ impl AudioRecordingManager {
 mod tests {
     use super::*;
 
-    // Read only, so running the tests never mutes anything.
-    #[cfg(target_os = "macos")]
-    #[test]
-    fn coreaudio_mute_reads_the_same_switch_as_applescript() {
-        let Some(coreaudio) = macos_output_mute::get() else {
-            return; // no output device with a mute switch, e.g. on CI
-        };
-        let out = std::process::Command::new("osascript")
-            .args(["-e", "output muted of (get volume settings)"])
-            .output()
-            .unwrap();
-        let applescript = String::from_utf8_lossy(&out.stdout).trim() == "true";
-        assert_eq!(coreaudio, applescript);
-    }
-
     /// A recorder error, without touching a device: the request is rejected
     /// before one is opened.
     fn recorder_error() -> handy_recorder::Error {

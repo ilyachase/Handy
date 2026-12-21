@@ -42,18 +42,22 @@
   :root {
     /* Opaque instead of 98%: looks the same. */
     --s-surface: var(--color-background);
-    --s-accent-soft: rgba(250, 162, 202, 0.2); /* light logo-primary at 20% */
+    --s-accent-soft: rgba(218, 88, 147, 0.2); /* light overlay accent at 20% */
+    --s-muted: #6d6d6d;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --s-accent-soft: rgba(242, 140, 187, 0.2); /* dark logo-primary at 20% */
+      --s-muted: #a8a8a7;
     }
   }
   :root[data-theme="light"] {
-    --s-accent-soft: rgba(250, 162, 202, 0.2);
+    --s-accent-soft: rgba(218, 88, 147, 0.2);
+    --s-muted: #6d6d6d;
   }
   :root[data-theme="dark"] {
     --s-accent-soft: rgba(242, 140, 187, 0.2);
+    --s-muted: #a8a8a7;
   }
 }
 /* ============================================================

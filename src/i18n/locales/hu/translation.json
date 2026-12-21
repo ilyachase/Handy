@@ -348,6 +348,10 @@
           "transcribe_with_post_process": {
             "name": "Utófeldolgozás billentyűparancsa",
             "description": "Opcionális: külön billentyűparancs, amely az átiratra mindig AI-alapú utófeldolgozást alkalmaz."
+          },
+          "add_selection_to_dictionary": {
+            "name": "Kijelölés hozzáadása a szótárhoz",
+            "description": "Jelölj ki egy szót bármely alkalmazásban, majd nyomd meg ezt a gyorsbillentyűt."
           }
         },
         "errors": {
@@ -590,7 +594,13 @@
         "placeholder": "Szó hozzáadása",
         "add": "Hozzáadás",
         "remove": "Eltávolítás: {{word}}",
-        "duplicate": "„{{word}}” már szerepel a listában"
+        "duplicate": "„{{word}}” már szerepel a listában",
+        "capture": {
+          "added": "„{{word}}” bekerült a szótárba",
+          "empty": "Nincs kijelölt szöveg",
+          "tooLong": "A kijelölés hosszabb 50 karakternél",
+          "failed": "Nem sikerült másolni a kijelölést"
+        }
       },
       "voiceActivityDetection": {
         "title": "Hangaktivitás-észlelés",
@@ -627,6 +637,11 @@
           "traditionalTw": "Hagyományos (Tajvan)",
           "traditionalHk": "Hagyományos (Hongkong)"
         }
+      },
+      "transcriptionPrompt": {
+        "title": "Minta az átíráshoz",
+        "description": "A Whisper a mintából következtet a nevekre, kifejezésekre és írásjelekre. A többi modell figyelmen kívül hagyja. Üresen hagyva nem küldünk mintát.",
+        "placeholder": "Például: Szia! Hogy vagy? Az új funkció átment a CI/CD teszteken."
       }
     },
     "postProcessing": {
@@ -689,7 +704,8 @@
         "createPrompt": "Prompt létrehozása",
         "cancel": "Mégse",
         "selectToEdit": "Válassz ki fent egy promptot a részleteinek megtekintéséhez és szerkesztéséhez.",
-        "createFirst": "Az első utófeldolgozási promptod létrehozásához kattints fent az „Új prompt létrehozása” gombra."
+        "createFirst": "Az első utófeldolgozási promptod létrehozásához kattints fent az „Új prompt létrehozása” gombra.",
+        "dictionaryTip": "A <code>${dictionary}</code> helyére a szótár szavai kerülnek, vesszővel elválasztva."
       }
     },
     "history": {
@@ -718,7 +734,12 @@
       "showMore": "Több megjelenítése",
       "showLess": "Kevesebb megjelenítése",
       "dropTitle": "Engedd el az átíráshoz",
-      "dropDescription": "Megjelenik az Előzményekben."
+      "dropDescription": "Megjelenik az Előzményekben.",
+      "textVariant": {
+        "label": "Szövegváltozat",
+        "processed": "Utófeldolgozott",
+        "original": "Eredeti"
+      }
     },
     "debug": {
       "title": "Hibakeresés",
@@ -811,8 +832,10 @@
         "description": "AI-alapú szövegfinomítás engedélyezése az átírás után"
       },
       "muteWhileRecording": {
-        "label": "Némítás felvétel közben",
-        "description": "A rendszerhang némítása a felvétel alatt"
+        "label": "Halkítás felvétel közben",
+        "description": "0% esetén a hangerő nem változik, 100% esetén teljes némítás.",
+        "fadeLabel": "Átmenet időtartama",
+        "fadeDescription": "A halkítás és a hangerő visszaállításának ideje. 0 esetén azonnali."
       },
       "appendTrailingSpace": {
         "label": "Záró szóköz hozzáfűzése",

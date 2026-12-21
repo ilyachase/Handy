@@ -1192,7 +1192,7 @@ impl TranscriptionManager {
                 .map_err(engine_error)?,
                 BatchDecode::Whole => {
                     let transcript = self
-                        .run_batch(mark, audio, &setup.run_options, &active_model)
+                        .run_batch(mark, audio, &setup, &active_model)
                         .map_err(engine_error)?;
                     (vec![transcript], setup)
                 }
@@ -1212,19 +1212,19 @@ impl TranscriptionManager {
         &self,
         mark: CancelMark,
         pcm: Vec<f32>,
-        run_options: &RunOptions,
+        setup: &RunSetup,
         active_model: &str,
     ) -> Result<Transcript, EngineError> {
         self.touch_activity();
         self.engine
-            .transcribe_since(mark, pcm, run_options.clone())
+            .transcribe_since(mark, pcm, setup.run_options.clone())
             .inspect_err(|e| {
                 if !matches!(e, EngineError::Cancelled) {
                     self.forget_model_if_engine_dropped(active_model, &e.to_string());
                 }
             })
             .map(|mut transcript| {
-                if echoes_vocabulary(&transcript.text, &run_options.vocabulary) {
+                if echoes_vocabulary(&transcript.text, &setup.prompted_words) {
                     info!("The model returned the custom words, not speech; dropping them");
                     transcript.text.clear();
                 }
@@ -1289,13 +1289,13 @@ struct RunSetup {
     output_was_translated: bool,
     /// Custom words reached the model (as vocabulary or inside the initial
     /// prompt), so fuzzy correction must not second-guess its output.
-    words_prompted: bool,
+    prompted_words: Vec<String>,
 }
 
 impl RunSetup {
     /// Custom words went to the model; skip fuzzy correction.
     fn custom_words_prompted(&self) -> bool {
-        self.words_prompted
+        !self.prompted_words.is_empty()
     }
 
     /// The language the runs were in. When the model decided, the language
@@ -1384,7 +1384,7 @@ fn run_setup(info: &LoadedInfo, settings: &AppSettings, language: LanguageDecisi
         &settings.custom_words,
         settings.transcription_prompt.as_deref(),
     );
-    let words_prompted = prompting.words_prompted(&settings.custom_words);
+    let prompted_words = prompting.prompted_words(&settings.custom_words).to_vec();
     let has_prompt = prompting.prompt.is_some();
     let has_initial_prompt = prompting.initial_prompt.is_some();
 
@@ -1418,7 +1418,7 @@ fn run_setup(info: &LoadedInfo, settings: &AppSettings, language: LanguageDecisi
         languages,
         applied_language_hint,
         output_was_translated,
-        words_prompted,
+        prompted_words,
     }
 }
 
@@ -1646,8 +1646,14 @@ struct Prompting {
 }
 
 impl Prompting {
-    fn words_prompted(&self, custom_words: &[String]) -> bool {
-        !self.vocabulary.is_empty() || (self.initial_prompt.is_some() && !custom_words.is_empty())
+    // The echo filter needs the dictionary even when Whisper receives it
+    // inside initial_prompt and requires an empty vocabulary slot.
+    fn prompted_words<'a>(&'a self, custom_words: &'a [String]) -> &'a [String] {
+        if self.initial_prompt.is_some() {
+            custom_words
+        } else {
+            &self.vocabulary
+        }
     }
 }
 
@@ -2631,7 +2637,7 @@ mod fork_tests {
         assert_eq!(p.vocabulary, words(&["Handy"]));
         assert_eq!(p.prompt.as_deref(), Some("Привет!"));
         assert_eq!(p.initial_prompt, None);
-        assert!(p.words_prompted(&words(&["Handy"])));
+        assert_eq!(p.prompted_words(&words(&["Handy"])), words(&["Handy"]));
     }
 
     #[test]
@@ -2649,11 +2655,25 @@ mod fork_tests {
             p.initial_prompt.as_deref(),
             Some("Handy, GitHub\n\nПривет!")
         );
-        assert!(p.words_prompted(&words(&["Handy", "GitHub"])));
+        assert_eq!(
+            p.prompted_words(&words(&["Handy", "GitHub"])),
+            words(&["Handy", "GitHub"])
+        );
 
         let no_words = prompting_for_model(true, false, true, &[], Some("Привет!"));
         assert_eq!(no_words.initial_prompt.as_deref(), Some("Привет!"));
-        assert!(!no_words.words_prompted(&[]));
+        assert!(no_words.prompted_words(&[]).is_empty());
+    }
+
+    #[test]
+    fn whisper_prompt_also_filters_dictionary_echoes() {
+        let terms = words(&["Handy", "GitHub", "Whisper"]);
+        let p = prompting_for_model(true, false, true, &terms, Some("Hello!"));
+        assert!(p.vocabulary.is_empty());
+        assert!(super::echoes_vocabulary(
+            "Handy, GitHub, Whisper.",
+            p.prompted_words(&terms)
+        ));
     }
 
     #[test]
@@ -2662,6 +2682,6 @@ mod fork_tests {
         assert!(p.vocabulary.is_empty());
         assert_eq!(p.prompt, None);
         assert_eq!(p.initial_prompt, None);
-        assert!(!p.words_prompted(&words(&["Handy"])));
+        assert!(p.prompted_words(&words(&["Handy"])).is_empty());
     }
 }

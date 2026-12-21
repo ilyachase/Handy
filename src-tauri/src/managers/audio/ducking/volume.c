@@ -14,15 +14,19 @@ AudioDeviceID handy_output(void) {
     UInt32 size = sizeof(id);
     if (AudioObjectGetPropertyData(kAudioObjectSystemObject, &address, 0, NULL,
                                    &size, &id) != noErr) return kAudioObjectUnknown;
+    return id;
+}
+
+int handy_muted(AudioDeviceID id) {
     AudioObjectPropertyAddress mute = {
         kAudioDevicePropertyMute, kAudioDevicePropertyScopeOutput, 0
     };
     UInt32 muted = 0;
-    size = sizeof(muted);
-    if (AudioObjectHasProperty(id, &mute) &&
-        (AudioObjectGetPropertyData(id, &mute, 0, NULL, &size, &muted) != noErr ||
-         muted)) return kAudioObjectUnknown;
-    return id;
+    UInt32 size = sizeof(muted);
+    if (!AudioObjectHasProperty(id, &mute)) return 0;
+    if (AudioObjectGetPropertyData(id, &mute, 0, NULL, &size, &muted) != noErr)
+        return -1;
+    return muted != 0;
 }
 
 Float32 handy_level(AudioDeviceID id) {
