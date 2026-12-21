@@ -830,8 +830,8 @@
         "description": "텍스트 변환 후 AI 기반 텍스트 개선 활성화"
       },
       "muteWhileRecording": {
-        "label": "녹음 중 음소거",
-        "description": "녹음 중 시스템 오디오 음소거"
+        "label": "녹음 중 소리 줄이기",
+        "description": "0%는 변경 없음, 100%는 음소거"
       },
       "appendTrailingSpace": {
         "label": "끝 공백 추가",

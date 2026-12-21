@@ -830,8 +830,8 @@
         "description": "Aktivér AI-drevet tekstforbedring efter transskription"
       },
       "muteWhileRecording": {
-        "label": "Mute under optagelse",
-        "description": "Sluk for systemlyd under optagelse"
+        "label": "Dæmpning under optagelse",
+        "description": "0 % uændret, 100 % helt lydløs"
       },
       "appendTrailingSpace": {
         "label": "Tilføj efterfølgende mellemrum",

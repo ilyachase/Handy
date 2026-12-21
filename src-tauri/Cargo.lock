@@ -2463,6 +2463,7 @@ name = "handy"
 version = "0.10.0-7"
 dependencies = [
  "anyhow",
+ "cc",
  "chrono",
  "clap",
  "earshot",

@@ -830,8 +830,8 @@
         "description": "Povolit AI vylepšení textu po přepisu"
       },
       "muteWhileRecording": {
-        "label": "Ztlumit při nahrávání",
-        "description": "Ztlumit systémový zvuk během nahrávání"
+        "label": "Ztlumení zvuku při nahrávání",
+        "description": "0 % beze změny, 100 % úplné ztlumení"
       },
       "appendTrailingSpace": {
         "label": "Přidat koncovou mezeru",

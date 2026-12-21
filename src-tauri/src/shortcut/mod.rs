@@ -1391,9 +1391,13 @@ pub fn set_post_process_selected_prompt(app: AppHandle, id: String) -> Result<()
 
 #[tauri::command]
 #[specta::specta]
-pub fn change_mute_while_recording_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+pub fn change_recording_ducking(app: AppHandle, percent: u8) -> Result<(), String> {
+    if percent > 100 {
+        return Err("Invalid recording ducking percentage".into());
+    }
     let mut settings = settings::get_settings(&app);
-    settings.mute_while_recording = enabled;
+    settings.recording_ducking_percent = Some(percent);
+    settings.mute_while_recording = percent == 100;
     settings::write_settings(&app, settings);
     Ok(())
 }

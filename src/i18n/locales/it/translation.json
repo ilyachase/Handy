@@ -830,8 +830,8 @@
         "description": "Abilita il miglioramento della trascrizione con IA"
       },
       "muteWhileRecording": {
-        "label": "Silenzia durante la registrazione",
-        "description": "Silenzia l'audio di sistema durante la registrazione"
+        "label": "Attenuazione durante la registrazione",
+        "description": "0% invariato, 100% audio disattivato"
       },
       "appendTrailingSpace": {
         "label": "Aggiungi Spazio Finale",

@@ -830,8 +830,8 @@
         "description": "Activa la millora del text amb IA després de la transcripció"
       },
       "muteWhileRecording": {
-        "label": "Silencia durant l'enregistrament",
-        "description": "Silencia l'àudio del sistema durant l'enregistrament"
+        "label": "Atenuació del so en gravar",
+        "description": "0% sense canvis, 100% silenci total"
       },
       "appendTrailingSpace": {
         "label": "Afegiu un espai al final",

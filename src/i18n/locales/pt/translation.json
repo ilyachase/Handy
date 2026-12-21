@@ -830,8 +830,8 @@
         "description": "Habilitar refinamento de texto com IA após a transcrição"
       },
       "muteWhileRecording": {
-        "label": "Silenciar Durante Gravação",
-        "description": "Silenciar áudio do sistema durante a gravação"
+        "label": "Atenuação durante a gravação",
+        "description": "0% sem alteração, 100% silêncio total"
       },
       "appendTrailingSpace": {
         "label": "Adicionar Espaço Final",

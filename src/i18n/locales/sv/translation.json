@@ -830,8 +830,8 @@
         "description": "Aktivera AI-driven textförfining efter transkription"
       },
       "muteWhileRecording": {
-        "label": "Ljudlös under inspelning",
-        "description": "Stäng av systemljudet under inspelning"
+        "label": "Dämpning under inspelning",
+        "description": "0 % oförändrat, 100 % helt tyst"
       },
       "appendTrailingSpace": {
         "label": "Lägg till avslutande mellanslag",

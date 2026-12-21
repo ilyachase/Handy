@@ -830,8 +830,8 @@
         "description": "启用转录后的 AI 文本优化"
       },
       "muteWhileRecording": {
-        "label": "录制时静音",
-        "description": "录制期间静音系统音频"
+        "label": "录音时降低音量",
+        "description": "0% 保持原音量，100% 静音"
       },
       "appendTrailingSpace": {
         "label": "追加尾部空格",

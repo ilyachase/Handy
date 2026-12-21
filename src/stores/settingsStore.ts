@@ -168,8 +168,12 @@ const settingUpdaters: {
     commands.changePostProcessEnabledSetting(value as boolean),
   post_process_selected_prompt_id: (value) =>
     commands.setPostProcessSelectedPrompt(value as string),
-  mute_while_recording: (value) =>
-    commands.changeMuteWhileRecordingSetting(value as boolean),
+  recording_ducking_percent: async (value) => {
+    const result = await commands.changeRecordingDucking(value as number);
+    if (result.status === "error") {
+      throw new Error(result.error);
+    }
+  },
   append_trailing_space: (value) =>
     commands.changeAppendTrailingSpaceSetting(value as boolean),
   log_level: (value) => commands.setLogLevel(value as any),

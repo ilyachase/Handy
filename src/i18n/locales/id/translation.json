@@ -830,8 +830,8 @@
         "description": "Aktifkan penyempurnaan teks berbasis AI setelah transkripsi"
       },
       "muteWhileRecording": {
-        "label": "Bisukan Saat Merekam",
-        "description": "Bisukan audio sistem selama perekaman"
+        "label": "Redam suara saat merekam",
+        "description": "0% tanpa perubahan, 100% senyap"
       },
       "appendTrailingSpace": {
         "label": "Tambahkan Spasi di Akhir",

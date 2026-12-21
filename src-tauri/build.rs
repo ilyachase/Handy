@@ -2,6 +2,12 @@ fn main() {
     #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
     build_apple_intelligence_bridge();
 
+    #[cfg(target_os = "macos")]
+    {
+        let source = "src/managers/audio/ducking/volume.c";
+        println!("cargo:rerun-if-changed={source}");
+        cc::Build::new().file(source).compile("handy_volume");
+    }
     generate_tray_translations();
 
     // Linux ships transcribe-cpp as a shared libtranscribe + loadable ggml

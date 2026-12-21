@@ -830,8 +830,8 @@
         "description": "文字起こし後の AI によるテキスト改善を有効化"
       },
       "muteWhileRecording": {
-        "label": "録音中にミュート",
-        "description": "録音中にシステムオーディオをミュート"
+        "label": "録音中の音量低減",
+        "description": "0% で変更なし、100% で消音"
       },
       "appendTrailingSpace": {
         "label": "末尾にスペースを追加",
