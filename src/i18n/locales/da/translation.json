@@ -831,7 +831,9 @@
       },
       "muteWhileRecording": {
         "label": "Dæmpning under optagelse",
-        "description": "0 % uændret, 100 % helt lydløs"
+        "description": "0 % uændret, 100 % helt lydløs",
+        "fadeLabel": "Overgangstid",
+        "fadeDescription": "Tid til at dæmpe og gendanne lydstyrken. 0 ændrer lyden straks."
       },
       "appendTrailingSpace": {
         "label": "Tilføj efterfølgende mellemrum",

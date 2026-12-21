@@ -831,7 +831,9 @@
       },
       "muteWhileRecording": {
         "label": "Wyciszenie podczas nagrywania",
-        "description": "0% bez zmian, 100% całkowita cisza"
+        "description": "0% bez zmian, 100% całkowita cisza",
+        "fadeLabel": "Czas przejścia",
+        "fadeDescription": "Czas ściszania i przywracania głośności. Wybierz 0, aby zmienić ją natychmiast."
       },
       "appendTrailingSpace": {
         "label": "Dodaj spację na końcu",

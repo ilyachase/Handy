@@ -540,11 +540,19 @@ impl AudioRecordingManager {
     /* ---------- microphone life-cycle -------------------------------------- */
 
     pub fn duck_output(&self, generation: u64) {
-        let amount = get_settings(&self.app_handle).recording_ducking();
+        let settings = get_settings(&self.app_handle);
+        let amount = settings.recording_ducking();
+        let fade_ms = settings
+            .recording_fade_ms
+            .min(crate::settings::MAX_RECORDING_FADE_MS);
         let open = self.is_open.lock().unwrap();
         if *open && amount != 0 {
-            self.ducking
-                .start(amount, self.capture_generation.clone(), generation);
+            self.ducking.start(
+                amount,
+                Duration::from_millis(fade_ms.into()),
+                self.capture_generation.clone(),
+                generation,
+            );
         }
     }
 

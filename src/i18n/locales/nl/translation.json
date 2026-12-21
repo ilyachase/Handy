@@ -831,7 +831,9 @@
       },
       "muteWhileRecording": {
         "label": "Geluid dempen tijdens opname",
-        "description": "0% ongewijzigd, 100% volledig stil"
+        "description": "0% ongewijzigd, 100% volledig stil",
+        "fadeLabel": "Overgangsduur",
+        "fadeDescription": "Tijd om het volume te verlagen en te herstellen. Kies 0 voor een directe overgang."
       },
       "appendTrailingSpace": {
         "label": "Spatie achteraan toevoegen",

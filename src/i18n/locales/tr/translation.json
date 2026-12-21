@@ -831,7 +831,9 @@
       },
       "muteWhileRecording": {
         "label": "Kayıt sırasında sesi azalt",
-        "description": "%0 değişiklik yok, %100 tamamen sessiz"
+        "description": "%0 değişiklik yok, %100 tamamen sessiz",
+        "fadeLabel": "Geçiş süresi",
+        "fadeDescription": "Sesi azaltma ve geri yükleme süresi. Anında değişim için 0 seçin."
       },
       "appendTrailingSpace": {
         "label": "Sonuna Boşluk Ekle",

@@ -831,7 +831,9 @@
       },
       "muteWhileRecording": {
         "label": "خفض الصوت أثناء التسجيل",
-        "description": "0% دون تغيير، 100% كتم الصوت"
+        "description": "0% دون تغيير، 100% كتم الصوت",
+        "fadeLabel": "مدة الانتقال",
+        "fadeDescription": "مدة خفض الصوت واستعادته. اختر 0 للتغيير الفوري."
       },
       "appendTrailingSpace": {
         "label": "إضافة مسافة تابعة",

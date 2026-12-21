@@ -504,6 +504,8 @@ pub struct AppSettings {
     pub mute_while_recording: bool,
     #[serde(default)]
     pub recording_ducking_percent: Option<u8>,
+    #[serde(default = "default_recording_fade_ms")]
+    pub recording_fade_ms: u16,
     #[serde(default)]
     pub append_trailing_space: bool,
     #[serde(default = "default_app_language")]
@@ -1076,6 +1078,7 @@ pub fn get_default_settings() -> AppSettings {
         post_process_selected_prompt_id: None,
         mute_while_recording: false,
         recording_ducking_percent: None,
+        recording_fade_ms: default_recording_fade_ms(),
         append_trailing_space: false,
         app_language: default_app_language(),
         theme: default_theme(),
@@ -1114,6 +1117,12 @@ impl Default for AppSettings {
 /// The language detector's window bounds: below 2 s it guesses, and it only
 /// scores the first 30 s of what it's given.
 pub const LANGUAGE_DETECTION_WINDOW_SECS: std::ops::RangeInclusive<u32> = 2..=30;
+
+pub const MAX_RECORDING_FADE_MS: u16 = 300;
+
+fn default_recording_fade_ms() -> u16 {
+    150
+}
 
 impl AppSettings {
     pub fn recording_ducking(&self) -> u8 {
@@ -2139,6 +2148,20 @@ mod fork_tests {
             .find(|p| p.id == "fireworks")
             .unwrap();
         assert_eq!(fireworks.reasoning_effort.as_deref(), Some("low"));
+    }
+
+    #[test]
+    fn fade_preserves_instant_and_defaults_legacy_settings() {
+        let mut value = serde_json::to_value(get_default_settings()).unwrap();
+        value.as_object_mut().unwrap().remove("recording_fade_ms");
+        let mut settings: AppSettings = serde_json::from_value(value).unwrap();
+        assert_eq!(settings.recording_fade_ms, 150);
+        for ms in [0, 10, 50, 300] {
+            settings.recording_fade_ms = ms;
+            let saved: AppSettings =
+                serde_json::from_value(serde_json::to_value(&settings).unwrap()).unwrap();
+            assert_eq!(saved.recording_fade_ms, ms);
+        }
     }
 
     #[test]

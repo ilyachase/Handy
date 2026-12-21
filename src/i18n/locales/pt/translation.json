@@ -831,7 +831,9 @@
       },
       "muteWhileRecording": {
         "label": "Atenuação durante a gravação",
-        "description": "0% sem alteração, 100% silêncio total"
+        "description": "0% sem alteração, 100% silêncio total",
+        "fadeLabel": "Duração da transição",
+        "fadeDescription": "Tempo para reduzir e restaurar o volume. Escolha 0 para uma mudança imediata."
       },
       "appendTrailingSpace": {
         "label": "Adicionar Espaço Final",
