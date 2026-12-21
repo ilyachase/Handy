@@ -833,7 +833,9 @@
       },
       "muteWhileRecording": {
         "label": "Ztlumení zvuku při nahrávání",
-        "description": "0 % beze změny, 100 % úplné ztlumení"
+        "description": "0 % beze změny, 100 % úplné ztlumení",
+        "fadeLabel": "Délka přechodu",
+        "fadeDescription": "Doba ztlumení i obnovení hlasitosti. 0 znamená okamžitou změnu."
       },
       "appendTrailingSpace": {
         "label": "Přidat koncovou mezeru",

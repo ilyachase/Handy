@@ -1391,6 +1391,18 @@ pub fn set_post_process_selected_prompt(app: AppHandle, id: String) -> Result<()
 
 #[tauri::command]
 #[specta::specta]
+pub fn change_recording_fade_ms(app: AppHandle, ms: u16) -> Result<(), String> {
+    if ms > settings::MAX_RECORDING_FADE_MS {
+        return Err("Invalid recording fade duration".into());
+    }
+    let mut settings = settings::get_settings(&app);
+    settings.recording_fade_ms = ms;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
 pub fn change_recording_ducking(app: AppHandle, percent: u8) -> Result<(), String> {
     if percent > 100 {
         return Err("Invalid recording ducking percentage".into());

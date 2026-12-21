@@ -22,7 +22,7 @@ use linux::Output;
 
 type Callback = Box<dyn FnOnce() + Send>;
 enum Command {
-    Start(u8, Arc<AtomicU64>, u64),
+    Start(u8, Duration, Arc<AtomicU64>, u64),
     Restore(Option<Callback>),
     Shutdown(mpsc::Sender<()>),
 }
@@ -38,14 +38,16 @@ impl Controller {
         thread::Builder::new()
             .name("output-volume".into())
             .spawn(move || {
-                run(rx, Output::open, Duration::from_millis(150));
+                run(rx, Output::open);
             })?;
         Ok(Self(tx))
     }
 
-    pub fn start(&self, amount: u8, current: Arc<AtomicU64>, generation: u64) {
+    pub fn start(&self, amount: u8, duration: Duration, current: Arc<AtomicU64>, generation: u64) {
         if amount > 0 {
-            let _ = self.0.send(Command::Start(amount, current, generation));
+            let _ = self
+                .0
+                .send(Command::Start(amount, duration, current, generation));
         }
     }
 
@@ -68,23 +70,31 @@ trait Volume {
 
 struct Active<V> {
     output: V,
+    duration: Duration,
     original: f32,
     applied: f32,
 }
 
 impl<V: Volume> Active<V> {
-    fn ramp(&mut self, target: f32, duration: Duration, current: impl Fn() -> bool) {
+    fn ramp(&mut self, target: f32, current: impl Fn() -> bool) {
         let start = Instant::now();
         let from = self.applied;
-        for i in 1..=10 {
-            thread::sleep((duration * i / 10).saturating_sub(start.elapsed()));
+        // A zero fade goes straight to the target, with no timer or intermediate writes.
+        // Keep short fades from issuing more system calls than the device can apply.
+        const STEP_MS: u128 = 15;
+        let steps = self.duration.as_millis().div_ceil(STEP_MS).max(1) as u32;
+        for i in 1..=steps {
+            let delay = (self.duration * i / steps).saturating_sub(start.elapsed());
+            if !delay.is_zero() {
+                thread::sleep(delay);
+            }
             if !current() {
                 break;
             }
-            let level = if i == 10 {
+            let level = if i == steps {
                 target
             } else {
-                from + (target - from) * i as f32 / 10.0
+                from + (target - from) * i as f32 / steps as f32
             };
             if !self.output.set(level) {
                 log::warn!("Failed to set output volume");
@@ -94,7 +104,7 @@ impl<V: Volume> Active<V> {
         }
     }
 
-    fn restore(mut self, duration: Duration) {
+    fn restore(mut self) {
         if self.applied == self.original {
             return;
         }
@@ -106,18 +116,18 @@ impl<V: Volume> Active<V> {
         {
             return;
         }
-        self.ramp(self.original, duration, || true);
+        self.ramp(self.original, || true);
         if self.applied != self.original && !self.output.set(self.original) {
             log::warn!("Failed to restore output volume");
         }
     }
 }
 
-fn run<V: Volume>(rx: mpsc::Receiver<Command>, open: impl Fn() -> Option<V>, duration: Duration) {
+fn run<V: Volume>(rx: mpsc::Receiver<Command>, open: impl Fn() -> Option<V>) {
     let mut active: Option<Active<V>> = None;
     for command in rx {
         match command {
-            Command::Start(amount, current, generation) => {
+            Command::Start(amount, duration, current, generation) => {
                 let valid = || current.load(Ordering::Acquire) == generation;
                 if !valid() || amount == 0 || active.is_some() {
                     continue;
@@ -128,21 +138,18 @@ fn run<V: Volume>(rx: mpsc::Receiver<Command>, open: impl Fn() -> Option<V>, dur
                 };
                 let mut session = Active {
                     output,
+                    duration,
                     original,
                     applied: original,
                 };
-                session.ramp(
-                    original * f32::from(100 - amount.min(100)) / 100.0,
-                    duration,
-                    valid,
-                );
+                session.ramp(original * f32::from(100 - amount.min(100)) / 100.0, valid);
                 // Devices can quantize levels, so remember the actual value.
                 session.applied = session.output.level().unwrap_or(session.applied);
                 active = Some(session);
             }
             Command::Restore(callback) => {
                 if let Some(session) = active.take() {
-                    session.restore(duration);
+                    session.restore();
                 }
                 if let Some(callback) = callback {
                     callback();
@@ -150,7 +157,7 @@ fn run<V: Volume>(rx: mpsc::Receiver<Command>, open: impl Fn() -> Option<V>, dur
             }
             Command::Shutdown(done) => {
                 if let Some(session) = active.take() {
-                    session.restore(duration);
+                    session.restore();
                 }
                 let _ = done.send(());
                 return;
@@ -158,7 +165,7 @@ fn run<V: Volume>(rx: mpsc::Receiver<Command>, open: impl Fn() -> Option<V>, dur
         }
     }
     if let Some(session) = active {
-        session.restore(duration);
+        session.restore();
     }
 }
 
@@ -176,24 +183,32 @@ mod tests {
             true
         }
     }
-    fn simulate(amount: u8, generation: u64, initial: f32) -> Vec<f32> {
+    fn simulate(amount: u8, generation: u64, initial: f32, ms: u64) -> Vec<f32> {
         let levels = RefCell::new(vec![initial]);
         let (tx, rx) = mpsc::channel();
         tx.send(Command::Start(
             amount,
+            Duration::from_millis(ms),
             Arc::new(AtomicU64::new(1)),
             generation,
         ))
         .unwrap();
         tx.send(Command::Restore(None)).unwrap();
         drop(tx);
-        run(rx, || Some(Fake(&levels)), Duration::ZERO);
+        run(rx, || Some(Fake(&levels)));
         levels.into_inner()
     }
     #[test]
+    fn instant_changes_write_once_each_way() {
+        assert_eq!(simulate(80, 1, 1.0, 0), [1.0, 0.2, 1.0]);
+        assert_eq!(simulate(100, 1, 0.5, 0), [0.5, 0.0, 0.5]);
+        assert_eq!(simulate(50, 1, 0.8, 50).len(), 9);
+    }
+
+    #[test]
     fn relative_ramps_restore_exactly() {
         for (amount, target) in [(50, 0.4), (80, 0.16), (100, 0.0)] {
-            let v = simulate(amount, 1, 0.8);
+            let v = simulate(amount, 1, 0.8, 150);
             assert!((v[10] - target).abs() < 0.00001);
             assert!(v[..=10].windows(2).all(|p| p[0] >= p[1]));
             assert!(v[10..].windows(2).all(|p| p[0] <= p[1]));
@@ -202,21 +217,22 @@ mod tests {
     }
     #[test]
     fn disabled_silent_or_stale_never_write() {
-        assert_eq!(simulate(0, 1, 0.9), [0.9]);
-        assert_eq!(simulate(80, 1, 0.0), [0.0]);
-        assert_eq!(simulate(100, 0, 0.9), [0.9]);
+        assert_eq!(simulate(0, 1, 0.9, 0), [0.9]);
+        assert_eq!(simulate(80, 1, 0.0, 0), [0.0]);
+        assert_eq!(simulate(100, 0, 0.9, 0), [0.9]);
     }
     #[test]
     fn cancellation_interrupts_ramp_and_restores() {
         let levels = RefCell::new(vec![0.9]);
         let mut active = Active {
             output: Fake(&levels),
+            duration: Duration::from_millis(60),
             original: 0.9,
             applied: 0.9,
         };
-        active.ramp(0.0, Duration::ZERO, || levels.borrow().len() <= 3);
+        active.ramp(0.0, || levels.borrow().len() <= 3);
         assert_eq!(levels.borrow().len(), 4);
-        active.restore(Duration::ZERO);
+        active.restore();
         assert_eq!(levels.borrow().last(), Some(&0.9));
     }
 
@@ -225,13 +241,18 @@ mod tests {
         let levels = RefCell::new(vec![0.6]);
         let (tx, rx) = mpsc::channel();
         let (done, ack) = mpsc::channel();
-        tx.send(Command::Start(100, Arc::new(AtomicU64::new(2)), 2))
-            .unwrap();
+        tx.send(Command::Start(
+            100,
+            Duration::ZERO,
+            Arc::new(AtomicU64::new(2)),
+            2,
+        ))
+        .unwrap();
         tx.send(Command::Shutdown(done)).unwrap();
         drop(tx);
-        run(rx, || Some(Fake(&levels)), Duration::ZERO);
+        run(rx, || Some(Fake(&levels)));
         ack.try_recv().unwrap();
-        assert_eq!(levels.borrow()[10], 0.0);
+        assert_eq!(levels.borrow()[1], 0.0);
         assert_eq!(levels.borrow().last(), Some(&0.6));
     }
 
@@ -240,10 +261,11 @@ mod tests {
         let levels = RefCell::new(vec![0.3]);
         Active {
             output: Fake(&levels),
+            duration: Duration::from_millis(60),
             original: 0.9,
             applied: 0.0,
         }
-        .restore(Duration::ZERO);
+        .restore();
         assert_eq!(levels.into_inner(), [0.3]);
     }
 }

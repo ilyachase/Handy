@@ -833,7 +833,9 @@
       },
       "muteWhileRecording": {
         "label": "Attenuazione durante la registrazione",
-        "description": "0% invariato, 100% audio disattivato"
+        "description": "0% invariato, 100% audio disattivato",
+        "fadeLabel": "Durata della transizione",
+        "fadeDescription": "Tempo per ridurre e ripristinare il volume. Imposta 0 per un cambio immediato."
       },
       "appendTrailingSpace": {
         "label": "Aggiungi Spazio Finale",

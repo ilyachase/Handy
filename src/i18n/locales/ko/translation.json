@@ -833,7 +833,9 @@
       },
       "muteWhileRecording": {
         "label": "녹음 중 소리 줄이기",
-        "description": "0%는 변경 없음, 100%는 음소거"
+        "description": "0%는 변경 없음, 100%는 음소거",
+        "fadeLabel": "전환 시간",
+        "fadeDescription": "음량을 줄이고 복원하는 데 걸리는 시간입니다. 0이면 즉시 변경됩니다."
       },
       "appendTrailingSpace": {
         "label": "끝 공백 추가",

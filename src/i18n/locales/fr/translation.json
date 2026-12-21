@@ -833,7 +833,9 @@
       },
       "muteWhileRecording": {
         "label": "Atténuation pendant l’enregistrement",
-        "description": "0 % sans changement, 100 % en sourdine"
+        "description": "0 % sans changement, 100 % en sourdine",
+        "fadeLabel": "Durée de transition",
+        "fadeDescription": "Temps pour baisser et rétablir le volume. Choisissez 0 pour un changement instantané."
       },
       "appendTrailingSpace": {
         "label": "Ajouter une espace final",

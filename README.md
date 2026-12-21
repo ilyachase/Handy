@@ -9,6 +9,7 @@
 > ### Differences from upstream
 >
 > - **Audio ducking**: lower playback volume by 0–100% while dictating.
+>   Set the fade time for both directions from 0 (instant) to 300 ms (default 150 ms).
 >   The previous mute switch maps to 0% (off) or 100% (on).
 > - **Transcription prompt** (Settings → Advanced → Transcription): free-text
 >   context for models that accept a prompt (Whisper) — names, terms,

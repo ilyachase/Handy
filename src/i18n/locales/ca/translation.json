@@ -833,7 +833,9 @@
       },
       "muteWhileRecording": {
         "label": "Atenuació del so en gravar",
-        "description": "0% sense canvis, 100% silenci total"
+        "description": "0% sense canvis, 100% silenci total",
+        "fadeLabel": "Durada de la transició",
+        "fadeDescription": "Temps per baixar i restaurar el volum. 0 per al canvi instantani."
       },
       "appendTrailingSpace": {
         "label": "Afegiu un espai al final",

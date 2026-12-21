@@ -833,7 +833,9 @@
       },
       "muteWhileRecording": {
         "label": "録音中の音量低減",
-        "description": "0% で変更なし、100% で消音"
+        "description": "0% で変更なし、100% で消音",
+        "fadeLabel": "音量の変化時間",
+        "fadeDescription": "音量を下げるときと戻すときの時間。0 で即時に切り替わります。"
       },
       "appendTrailingSpace": {
         "label": "末尾にスペースを追加",

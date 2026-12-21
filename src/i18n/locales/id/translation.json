@@ -833,7 +833,9 @@
       },
       "muteWhileRecording": {
         "label": "Redam suara saat merekam",
-        "description": "0% tanpa perubahan, 100% senyap"
+        "description": "0% tanpa perubahan, 100% senyap",
+        "fadeLabel": "Durasi transisi",
+        "fadeDescription": "Waktu untuk menurunkan dan memulihkan volume. Pilih 0 untuk perubahan instan."
       },
       "appendTrailingSpace": {
         "label": "Tambahkan Spasi di Akhir",

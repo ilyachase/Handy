@@ -833,7 +833,9 @@
       },
       "muteWhileRecording": {
         "label": "Giảm âm lượng khi ghi âm",
-        "description": "0% giữ nguyên, 100% tắt tiếng"
+        "description": "0% giữ nguyên, 100% tắt tiếng",
+        "fadeLabel": "Thời gian chuyển đổi",
+        "fadeDescription": "Thời gian giảm và khôi phục âm lượng. Đặt 0 để thay đổi ngay."
       },
       "appendTrailingSpace": {
         "label": "Thêm dấu cách cuối",

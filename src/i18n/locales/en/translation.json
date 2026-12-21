@@ -833,7 +833,9 @@
       },
       "muteWhileRecording": {
         "label": "Reduce sound during recording",
-        "description": "0% keeps the current volume, 100% silences playback."
+        "description": "0% keeps the current volume, 100% silences playback.",
+        "fadeLabel": "Fade duration",
+        "fadeDescription": "Time to lower or restore playback volume. Set to 0 for an instant change."
       },
       "appendTrailingSpace": {
         "label": "Append Trailing Space",

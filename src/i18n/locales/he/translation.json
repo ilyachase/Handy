@@ -833,7 +833,9 @@
       },
       "muteWhileRecording": {
         "label": "הנמכת צליל בזמן הקלטה",
-        "description": "0% ללא שינוי, 100% השתקה מלאה"
+        "description": "0% ללא שינוי, 100% השתקה מלאה",
+        "fadeLabel": "משך המעבר",
+        "fadeDescription": "זמן להנמכה ולשחזור עוצמת הקול. 0 לשינוי מיידי."
       },
       "appendTrailingSpace": {
         "label": "הוסף רווח בסוף",

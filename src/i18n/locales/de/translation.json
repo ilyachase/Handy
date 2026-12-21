@@ -833,7 +833,9 @@
       },
       "muteWhileRecording": {
         "label": "Ton bei Aufnahme absenken",
-        "description": "0 % unverändert, 100 % stumm"
+        "description": "0 % unverändert, 100 % stumm",
+        "fadeLabel": "Übergangsdauer",
+        "fadeDescription": "Dauer für das Absenken und Wiederherstellen der Lautstärke. 0 für sofortige Änderung."
       },
       "appendTrailingSpace": {
         "label": "Leerzeichen anhängen",

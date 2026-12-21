@@ -833,7 +833,9 @@
       },
       "muteWhileRecording": {
         "label": "录音时降低音量",
-        "description": "0% 保持原音量，100% 静音"
+        "description": "0% 保持原音量，100% 静音",
+        "fadeLabel": "音量过渡时间",
+        "fadeDescription": "降低和恢复音量所需的时间。设为 0 可立即切换。"
       },
       "appendTrailingSpace": {
         "label": "追加尾部空格",
