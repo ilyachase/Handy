@@ -832,8 +832,8 @@
         "description": "Włącz AI do ulepszania tekstu po transkrypcji"
       },
       "muteWhileRecording": {
-        "label": "Wycisz podczas nagrywania",
-        "description": "Wycisz dźwięk systemu podczas nagrywania"
+        "label": "Wyciszenie podczas nagrywania",
+        "description": "0% bez zmian, 100% całkowita cisza"
       },
       "appendTrailingSpace": {
         "label": "Dodaj spację na końcu",

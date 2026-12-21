@@ -706,7 +706,7 @@ impl ShortcutAction for TranscribeAction {
                         play_feedback_sound_blocking(&app_clone, SoundType::Start);
                     }
                     if rm_clone.is_recording_readiness_current(generation) {
-                        rm_clone.apply_mute();
+                        rm_clone.duck_output(generation);
                     }
                 });
             }
@@ -771,11 +771,9 @@ impl ShortcutAction for TranscribeAction {
             show_transcribing_overlay(app);
         }
 
-        // Unmute before playing audio feedback so the stop sound is audible
-        rm.remove_mute();
-
-        // Play audio feedback for recording stop
-        play_feedback_sound(app, SoundType::Stop);
+        // Restore in parallel with draining the recording, before the stop cue.
+        let feedback_app = app.clone();
+        rm.restore_output_then(move || play_feedback_sound(&feedback_app, SoundType::Stop));
 
         let binding_id = binding_id.to_string(); // Clone binding_id for the async task
         let post_process = self.post_process;

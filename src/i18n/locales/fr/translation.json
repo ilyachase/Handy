@@ -832,8 +832,8 @@
         "description": "Activer l'affinage du texte par IA après la transcription"
       },
       "muteWhileRecording": {
-        "label": "Muet pendant l'enregistrement",
-        "description": "Couper le son du système pendant l'enregistrement"
+        "label": "Atténuation pendant l’enregistrement",
+        "description": "0 % sans changement, 100 % en sourdine"
       },
       "appendTrailingSpace": {
         "label": "Ajouter une espace final",

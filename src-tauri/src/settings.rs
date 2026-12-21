@@ -506,6 +506,8 @@ pub struct AppSettings {
     #[serde(default)]
     pub mute_while_recording: bool,
     #[serde(default)]
+    pub recording_ducking_percent: Option<u8>,
+    #[serde(default)]
     pub append_trailing_space: bool,
     #[serde(default = "default_app_language")]
     pub app_language: String,
@@ -1082,6 +1084,7 @@ pub fn get_default_settings() -> AppSettings {
         post_process_prompts: default_post_process_prompts(),
         post_process_selected_prompt_id: None,
         mute_while_recording: false,
+        recording_ducking_percent: None,
         append_trailing_space: false,
         app_language: default_app_language(),
         theme: default_theme(),
@@ -1122,6 +1125,12 @@ impl Default for AppSettings {
 pub const LANGUAGE_DETECTION_WINDOW_SECS: std::ops::RangeInclusive<u32> = 2..=30;
 
 impl AppSettings {
+    pub fn recording_ducking(&self) -> u8 {
+        self.recording_ducking_percent
+            .unwrap_or(if self.mute_while_recording { 100 } else { 0 })
+            .min(100)
+    }
+
     /// Samples (16 kHz) of speech the language detector hears.
     pub fn language_detection_window_samples(&self) -> usize {
         let (min, max) = LANGUAGE_DETECTION_WINDOW_SECS.into_inner();
@@ -2246,6 +2255,20 @@ mod fork_tests {
             .find(|p| p.id == "fireworks")
             .unwrap();
         assert_eq!(fireworks.reasoning_effort.as_deref(), Some("low"));
+    }
+
+    #[test]
+    fn ducking_reads_old_switch_and_preserves_partial_levels() {
+        let mut settings = get_default_settings();
+        assert_eq!(settings.recording_ducking(), 0);
+        settings.mute_while_recording = true;
+        assert_eq!(settings.recording_ducking(), 100);
+        for amount in [0, 1, 50, 80, 100, 255] {
+            settings.recording_ducking_percent = Some(amount);
+            let restored: AppSettings =
+                serde_json::from_value(serde_json::to_value(&settings).unwrap()).unwrap();
+            assert_eq!(restored.recording_ducking(), amount.min(100));
+        }
     }
 
     #[test]

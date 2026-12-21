@@ -8,6 +8,8 @@
 >
 > ### Differences from upstream
 >
+> - **Audio ducking**: lower playback volume by 0–100% while dictating.
+>   The previous mute switch maps to 0% (off) or 100% (on).
 > - **Transcription prompt** (Settings → Advanced → Transcription): free-text
 >   context for models that accept a prompt (Whisper) — names, terms,
 >   punctuation style. Sent through the model's context-prompt slot, or the

@@ -832,8 +832,8 @@
         "description": "KI-gestützte Textverfeinerung nach der Transkription aktivieren"
       },
       "muteWhileRecording": {
-        "label": "Während Aufnahme stummschalten",
-        "description": "Systemaudio während der Aufnahme stummschalten"
+        "label": "Ton bei Aufnahme absenken",
+        "description": "0 % unverändert, 100 % stumm"
       },
       "appendTrailingSpace": {
         "label": "Leerzeichen anhängen",

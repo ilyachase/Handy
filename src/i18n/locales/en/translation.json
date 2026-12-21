@@ -832,8 +832,8 @@
         "description": "Enable AI-powered text refinement after transcription"
       },
       "muteWhileRecording": {
-        "label": "Mute While Recording",
-        "description": "Mute system audio during recording"
+        "label": "Reduce sound during recording",
+        "description": "0% keeps the current volume, 100% silences playback."
       },
       "appendTrailingSpace": {
         "label": "Append Trailing Space",

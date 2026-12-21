@@ -832,8 +832,8 @@
         "description": "Transkripsiyon sonrası yapay zekâ destekli metin iyileştirmeyi etkinleştirir"
       },
       "muteWhileRecording": {
-        "label": "Kayıt Sırasında Sessize Al",
-        "description": "Kayıt sırasında sistem sesini kapatır"
+        "label": "Kayıt sırasında sesi azalt",
+        "description": "%0 değişiklik yok, %100 tamamen sessiz"
       },
       "appendTrailingSpace": {
         "label": "Sonuna Boşluk Ekle",

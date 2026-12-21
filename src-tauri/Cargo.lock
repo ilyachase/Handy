@@ -2464,6 +2464,7 @@ version = "0.10.0-7"
 dependencies = [
  "anyhow",
  "arboard",
+ "cc",
  "chrono",
  "clap",
  "earshot",
