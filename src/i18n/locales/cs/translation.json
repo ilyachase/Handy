@@ -683,6 +683,10 @@
           "placeholderWithOptions": "Vyhledejte nebo vyberte model",
           "placeholderNoOptions": "Zadejte název modelu",
           "refreshModels": "Obnovit modely"
+        },
+        "timeout": {
+          "title": "Časový limit",
+          "description": "Maximální doba čekání na následné zpracování před vložením původního přepisu."
         }
       },
       "prompts": {

@@ -683,6 +683,10 @@
           "placeholderWithOptions": "모델 검색 또는 선택",
           "placeholderNoOptions": "모델 이름 입력",
           "refreshModels": "모델 새로고침"
+        },
+        "timeout": {
+          "title": "시간 초과",
+          "description": "원본 전사 내용을 붙여넣기 전 후처리를 기다리는 최대 시간입니다."
         }
       },
       "prompts": {

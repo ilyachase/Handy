@@ -503,6 +503,8 @@ pub struct AppSettings {
     pub post_process_prompts: Vec<LLMPrompt>,
     #[serde(default)]
     pub post_process_selected_prompt_id: Option<String>,
+    #[serde(default = "default_post_process_timeout_secs")]
+    pub post_process_timeout_secs: u32,
     #[serde(default)]
     pub mute_while_recording: bool,
     #[serde(default)]
@@ -1085,6 +1087,7 @@ pub fn get_default_settings() -> AppSettings {
         post_process_models: default_post_process_models(),
         post_process_prompts: default_post_process_prompts(),
         post_process_selected_prompt_id: None,
+        post_process_timeout_secs: default_post_process_timeout_secs(),
         mute_while_recording: false,
         recording_ducking_percent: None,
         recording_fade_ms: default_recording_fade_ms(),
@@ -1127,6 +1130,13 @@ impl Default for AppSettings {
 /// scores the first 30 s of what it's given.
 pub const LANGUAGE_DETECTION_WINDOW_SECS: std::ops::RangeInclusive<u32> = 2..=30;
 
+pub const POST_PROCESS_TIMEOUT_SECS: std::ops::RangeInclusive<u32> = 3..=60;
+pub const DEFAULT_POST_PROCESS_TIMEOUT_SECS: u32 = 10;
+
+fn default_post_process_timeout_secs() -> u32 {
+    DEFAULT_POST_PROCESS_TIMEOUT_SECS
+}
+
 pub const MAX_RECORDING_FADE_MS: u16 = 300;
 
 fn default_recording_fade_ms() -> u16 {
@@ -1144,6 +1154,11 @@ impl AppSettings {
     pub fn language_detection_window_samples(&self) -> usize {
         let (min, max) = LANGUAGE_DETECTION_WINDOW_SECS.into_inner();
         self.language_detection_window_secs.clamp(min, max) as usize * 16_000
+    }
+
+    pub fn post_process_timeout(&self) -> std::time::Duration {
+        let (min, max) = POST_PROCESS_TIMEOUT_SECS.into_inner();
+        std::time::Duration::from_secs(u64::from(self.post_process_timeout_secs.clamp(min, max)))
     }
 
     pub fn active_post_process_provider(&self) -> Option<&PostProcessProvider> {
@@ -2300,5 +2315,38 @@ mod fork_tests {
         let binding = &defaults.bindings["add_selection_to_dictionary"];
         assert_eq!(binding.current_binding, "ctrl+alt+shift+a");
         assert_eq!(defaults.transcription_prompt, None);
+    }
+
+    #[test]
+    fn post_process_timeout_defaults_and_clamps_to_bounds() {
+        use std::time::Duration;
+
+        let mut value = serde_json::to_value(get_default_settings()).unwrap();
+        value
+            .as_object_mut()
+            .unwrap()
+            .remove("post_process_timeout_secs");
+        let mut settings: AppSettings = serde_json::from_value(value).unwrap();
+        assert_eq!(settings.post_process_timeout_secs, 10);
+        assert_eq!(settings.post_process_timeout(), Duration::from_secs(10));
+
+        for secs in [3, 5, 10, 60] {
+            settings.post_process_timeout_secs = secs;
+            let saved: AppSettings =
+                serde_json::from_value(serde_json::to_value(&settings).unwrap()).unwrap();
+            assert_eq!(saved.post_process_timeout_secs, secs);
+            assert_eq!(
+                saved.post_process_timeout(),
+                Duration::from_secs(u64::from(secs))
+            );
+        }
+
+        for (secs, expected) in [(0, 3), (1, 3), (120, 60)] {
+            settings.post_process_timeout_secs = secs;
+            assert_eq!(
+                settings.post_process_timeout(),
+                Duration::from_secs(expected)
+            );
+        }
     }
 }

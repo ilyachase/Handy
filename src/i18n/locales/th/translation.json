@@ -683,6 +683,10 @@
           "placeholderWithOptions": "ค้นหาหรือเลือกโมเดล",
           "placeholderNoOptions": "พิมพ์ชื่อโมเดล",
           "refreshModels": "รีเฟรชรายการโมเดล"
+        },
+        "timeout": {
+          "title": "หมดเวลา",
+          "description": "เวลารอสูงสุดสำหรับการประมวลผลหลังถอดเสียงก่อนวางข้อความต้นฉบับ"
         }
       },
       "prompts": {

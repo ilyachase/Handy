@@ -683,6 +683,10 @@
           "placeholderWithOptions": "Шукайте або оберіть модель",
           "placeholderNoOptions": "Введіть назву моделі",
           "refreshModels": "Оновити моделі"
+        },
+        "timeout": {
+          "title": "Тайм-аут",
+          "description": "Скільки чекати відповідь постобробки, перш ніж вставити вихідну розшифровку."
         }
       },
       "prompts": {

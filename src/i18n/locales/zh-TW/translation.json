@@ -683,6 +683,10 @@
           "placeholderWithOptions": "搜尋或選擇模型",
           "placeholderNoOptions": "輸入模型名稱",
           "refreshModels": "重新整理模型"
+        },
+        "timeout": {
+          "title": "逾時時間",
+          "description": "貼上原始轉錄文字前等待後處理的最長時間。"
         }
       },
       "prompts": {

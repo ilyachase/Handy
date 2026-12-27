@@ -683,6 +683,10 @@
           "placeholderWithOptions": "Wyszukaj lub wybierz model",
           "placeholderNoOptions": "Wpisz nazwę modelu",
           "refreshModels": "Odśwież modele"
+        },
+        "timeout": {
+          "title": "Limit czasu",
+          "description": "Maksymalny czas oczekiwania na przetwarzanie końcowe przed wklejeniem oryginalnej transkrypcji."
         }
       },
       "prompts": {

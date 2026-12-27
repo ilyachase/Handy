@@ -683,6 +683,10 @@
           "placeholderWithOptions": "Søg eller vælg en model",
           "placeholderNoOptions": "Skriv et modelnavn",
           "refreshModels": "Opdater modeller"
+        },
+        "timeout": {
+          "title": "Timeout",
+          "description": "Maksimal ventetid på efterbehandling, før den oprindelige transskription indsættes."
         }
       },
       "prompts": {

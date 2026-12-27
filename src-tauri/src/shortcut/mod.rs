@@ -1140,6 +1140,21 @@ pub fn change_post_process_enabled_setting(app: AppHandle, enabled: bool) -> Res
 
 #[tauri::command]
 #[specta::specta]
+pub fn change_post_process_timeout_secs_setting(app: AppHandle, secs: u32) -> Result<(), String> {
+    let (min, max) = settings::POST_PROCESS_TIMEOUT_SECS.into_inner();
+    if !(min..=max).contains(&secs) {
+        return Err(format!(
+            "Post-processing timeout must be between {min} and {max} seconds"
+        ));
+    }
+    let mut settings = settings::get_settings(&app);
+    settings.post_process_timeout_secs = secs;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
 pub fn change_experimental_enabled_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
     let mut settings = settings::get_settings(&app);
     settings.experimental_enabled = enabled;

@@ -683,6 +683,10 @@
           "placeholderWithOptions": "Tìm kiếm hoặc chọn một mô hình",
           "placeholderNoOptions": "Nhập tên mô hình",
           "refreshModels": "Làm mới mô hình"
+        },
+        "timeout": {
+          "title": "Thời gian chờ",
+          "description": "Thời gian chờ tối đa cho xử lý hậu kỳ trước khi dán bản chép lời gốc."
         }
       },
       "prompts": {

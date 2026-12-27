@@ -683,6 +683,10 @@
           "placeholderWithOptions": "Cari atau pilih model",
           "placeholderNoOptions": "Ketik nama model",
           "refreshModels": "Segarkan model"
+        },
+        "timeout": {
+          "title": "Batas waktu",
+          "description": "Waktu tunggu maksimum untuk pascapemrosesan sebelum menempelkan transkrip asli."
         }
       },
       "prompts": {

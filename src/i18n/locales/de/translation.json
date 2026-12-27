@@ -683,6 +683,10 @@
           "placeholderWithOptions": "Modell suchen oder auswählen",
           "placeholderNoOptions": "Modellnamen eingeben",
           "refreshModels": "Modelle aktualisieren"
+        },
+        "timeout": {
+          "title": "Zeitlimit",
+          "description": "Maximale Wartezeit für die Nachbearbeitung, bevor das Originaltranskript eingefügt wird."
         }
       },
       "prompts": {

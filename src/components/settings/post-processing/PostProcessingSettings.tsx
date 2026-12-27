@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { RefreshCcw } from "lucide-react";
 import { commands, type PostProcessApiFormat } from "@/bindings";
@@ -8,6 +8,7 @@ import {
   Dropdown,
   SettingContainer,
   SettingsGroup,
+  Slider,
   Textarea,
 } from "@/components/ui";
 import { Button } from "../../ui/Button";
@@ -23,8 +24,18 @@ import { ShortcutInput } from "../ShortcutInput";
 import { useSettings } from "../../../hooks/useSettings";
 
 const PostProcessingSettingsApiComponent: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { getSetting, updateSetting, resetSetting, isUpdating } = useSettings();
   const state = usePostProcessProviderState();
+  const secondsFormatter = useMemo(
+    () =>
+      new Intl.NumberFormat(i18n.language, {
+        style: "unit",
+        unit: "second",
+        unitDisplay: "narrow",
+      }),
+    [i18n.language],
+  );
 
   return (
     <>
@@ -177,6 +188,24 @@ const PostProcessingSettingsApiComponent: React.FC = () => {
           </div>
         </SettingContainer>
       )}
+
+      <Slider
+        value={Math.min(
+          60,
+          Math.max(3, getSetting("post_process_timeout_secs") ?? 10),
+        )}
+        min={3}
+        max={60}
+        step={1}
+        formatValue={(value) => secondsFormatter.format(value)}
+        onChange={(value) => updateSetting("post_process_timeout_secs", value)}
+        onReset={() => resetSetting("post_process_timeout_secs")}
+        isResetting={isUpdating("post_process_timeout_secs")}
+        label={t("settings.postProcessing.api.timeout.title")}
+        description={t("settings.postProcessing.api.timeout.description")}
+        descriptionMode="tooltip"
+        grouped={true}
+      />
     </>
   );
 };

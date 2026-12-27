@@ -683,6 +683,10 @@
           "placeholderWithOptions": "Model ara veya seç",
           "placeholderNoOptions": "Model adı yazın",
           "refreshModels": "Modelleri Yenile"
+        },
+        "timeout": {
+          "title": "Zaman aşımı",
+          "description": "Orijinal metni yapıştırmadan önce son işleme için en fazla bekleme süresi."
         }
       },
       "prompts": {

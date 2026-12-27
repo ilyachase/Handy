@@ -683,6 +683,10 @@
           "placeholderWithOptions": "搜索或选择模型",
           "placeholderNoOptions": "输入模型名称",
           "refreshModels": "刷新模型"
+        },
+        "timeout": {
+          "title": "超时时间",
+          "description": "粘贴原始转录文本前等待后处理的最长时间。"
         }
       },
       "prompts": {

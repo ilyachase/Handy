@@ -683,6 +683,10 @@
           "placeholderWithOptions": "Zoek of selecteer een model",
           "placeholderNoOptions": "Typ een modelnaam",
           "refreshModels": "Modellen verversen"
+        },
+        "timeout": {
+          "title": "Time-out",
+          "description": "Maximale wachttijd voor nabewerking voordat de oorspronkelijke transcriptie wordt geplakt."
         }
       },
       "prompts": {

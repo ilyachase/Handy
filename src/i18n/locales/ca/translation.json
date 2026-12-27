@@ -683,6 +683,10 @@
           "placeholderWithOptions": "Cerqueu o seleccioneu un model",
           "placeholderNoOptions": "Escriviu el nom d'un model",
           "refreshModels": "Actualitzeu els models"
+        },
+        "timeout": {
+          "title": "Temps d'espera",
+          "description": "Espera màxima per al postprocessament abans d'enganxar la transcripció original."
         }
       },
       "prompts": {

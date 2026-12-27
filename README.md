@@ -35,6 +35,9 @@
 > - **OpenRouter structured output requires provider support**
 >   (`provider.require_parameters`), so the JSON schema can't be silently
 >   ignored ([issue #2271](https://github.com/cjpais/Handy/issues/2271)).
+> - **Post-processing timeout**: configurable in Settings → Post Process → API
+>   (3–60 s, default 10 s), so a slow or stalled LLM endpoint falls back to
+>   the original transcript instead of blocking dictation.
 > - Own app identifier `io.github.ilyachase.handy` and updater key; Windows
 >   builds drop upstream's Azure code signing.
 >

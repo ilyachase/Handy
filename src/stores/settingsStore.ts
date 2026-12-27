@@ -168,6 +168,14 @@ const settingUpdaters: {
     commands.changePostProcessEnabledSetting(value as boolean),
   post_process_selected_prompt_id: (value) =>
     commands.setPostProcessSelectedPrompt(value as string),
+  post_process_timeout_secs: async (value) => {
+    const result = await commands.changePostProcessTimeoutSecsSetting(
+      value as number,
+    );
+    if (result.status === "error") {
+      throw new Error(result.error);
+    }
+  },
   recording_fade_ms: async (value) => {
     const result = await commands.changeRecordingFadeMs(value as number);
     if (result.status === "error") {

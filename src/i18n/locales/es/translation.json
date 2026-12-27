@@ -683,6 +683,10 @@
           "placeholderWithOptions": "Buscar o seleccionar un modelo",
           "placeholderNoOptions": "Escribe un nombre de modelo",
           "refreshModels": "Actualizar modelos"
+        },
+        "timeout": {
+          "title": "Tiempo de espera",
+          "description": "Espera máxima para el posprocesamiento antes de pegar la transcripción original."
         }
       },
       "prompts": {

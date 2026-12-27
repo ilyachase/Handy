@@ -683,6 +683,10 @@
           "placeholderWithOptions": "Modell keresése vagy kiválasztása",
           "placeholderNoOptions": "Írd be a modell nevét",
           "refreshModels": "Modellek frissítése"
+        },
+        "timeout": {
+          "title": "Időtúllépés",
+          "description": "Maximális várakozási idő az utófeldolgozásra az eredeti átirat beillesztése előtt."
         }
       },
       "prompts": {

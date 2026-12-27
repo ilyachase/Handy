@@ -683,6 +683,10 @@
           "placeholderWithOptions": "Rechercher ou sélectionner un modèle",
           "placeholderNoOptions": "Tapez un nom de modèle",
           "refreshModels": "Actualiser les modèles"
+        },
+        "timeout": {
+          "title": "Délai d'attente",
+          "description": "Attente maximale pour le post-traitement avant de coller la transcription d'origine."
         }
       },
       "prompts": {
